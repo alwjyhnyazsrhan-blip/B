@@ -1,0 +1,8 @@
+{
+  "name": "Remix ملوك الاعماق",
+  "description": "An intuitive construction app for designing and building complex structures with simple step-by-step interactive guides.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -1,0 +1,55 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Connection test endpoint
+    match /test/{docId} {
+      allow read: if true;
+    }
+
+    // 2. User Profiles - Leaderboards, public profile inspection, and full multiplayer interactions (Battles, Gifts, PvP, Friends)
+    match /users/{userId} {
+      allow read: if true;
+      allow create: if isSignedIn();
+      allow update: if isSignedIn(); // Allows all game interactions: battles, attacks, gifts, friend requests, profile updates
+      allow delete: if isSignedIn() && (isOwner(userId) || resource.data.userId == request.auth.uid);
+    }
+
+    // 3. Global Chat Messages
+    match /chats/{messageId} {
+      allow read: if true;
+      allow create, update, delete: if isSignedIn();
+    }
+
+    // 4. Tribes / Alliances
+    match /tribes/{tribeId} {
+      allow read: if true;
+      allow create, update, delete: if isSignedIn();
+      
+      // Tribe subcollection messages
+      match /messages/{msgId} {
+        allow read: if true;
+        allow create, update, delete: if isSignedIn();
+      }
+    }
+
+    // 5. Support Tickets
+    match /support_tickets/{ticketId} {
+      allow create: if isSignedIn();
+      allow read, update, delete: if isSignedIn() && (resource.data.userId == request.auth.uid);
+    }
+
+    // 6. Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Helper Functions ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return request.auth.uid == userId;
+    }
+  }
+}
